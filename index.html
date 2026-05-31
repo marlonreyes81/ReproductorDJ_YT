@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeonMix - Split YouTube Browser with Volume Control</title>
+    <!-- Google Fonts for futuristic digital and clean standard typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+    <!-- FontAwesome for music and control icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- HEADER (INCLUDES COMPACT VOLUME MIXER) -->
+        <header class="app-header">
+            <div class="logo-area">
+                <i class="fa-solid fa-compact-disc neon-pulse"></i>
+                <h1>NEON<span>MIX</span></h1>
+                <span class="badge">SPLIT CONTROL</span>
+            </div>
+
+            <!-- PLAYBACK CONTROLS -->
+            <div class="playback-controls">
+                <button class="btn-play-pause" data-side="left" title="Play/Pause Canal A">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+                <button class="btn-sync" title="Sincronizar reproduccion">
+                    <i class="fa-solid fa-link"></i>
+                </button>
+                <button class="btn-play-pause" data-side="right" title="Play/Pause Canal B">
+                    <i class="fa-solid fa-play"></i>
+                </button>
+            </div>
+
+            <!-- COMPACT INTEGRATED VOLUME MIXER -->
+            <div class="integrated-mixer">
+                <!-- Channel A Slider -->
+                <div class="mixer-slider-group">
+                    <span class="slider-label text-cyan">VOL A</span>
+                    <input type="range" id="volume-a" min="0" max="100" value="80">
+                    <span class="slider-value" id="val-vol-a">80%</span>
+                </div>
+
+                <!-- Crossfader -->
+                <div class="mixer-slider-group crossfader-group">
+                    <span class="slider-label text-amber">CROSSFADER</span>
+                    <input type="range" id="crossfader" min="-100" max="100" value="0" step="1">
+                    <div class="crossfader-indicators">
+                        <span class="text-cyan">A</span>
+                        <span class="text-magenta">B</span>
+                    </div>
+                </div>
+
+                <!-- Channel B Slider -->
+                <div class="mixer-slider-group">
+                    <span class="slider-label text-magenta">VOL B</span>
+                    <input type="range" id="volume-b" min="0" max="100" value="80">
+                    <span class="slider-value" id="val-vol-b">80%</span>
+                </div>
+            </div>
+
+            <!-- System status + Shutdown -->
+            <div class="system-status">
+                <div class="status-indicator online"></div>
+                <span id="api-status-text">Servidor Activo</span>
+                <button class="btn-shutdown" id="btn-shutdown" title="Apagar servidor"><i class="fa-solid fa-power-off"></i></button>
+            </div>
+        </header>
+
+        <!-- EXTENSION LOADING GUIDE BANNER (SLEEK GLASSMORPHIC PANEL) -->
+        <div class="extension-guide-banner" id="guide-banner">
+            <div class="guide-header">
+                <span class="guide-badge"><i class="fa-solid fa-circle-info"></i> MEZCLA CON EL YOUTUBE ORIGINAL</span>
+                <button class="btn-close-guide" id="btn-close-guide"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p>Para que YouTube cargue dentro de los paneles y el <strong>mezclador controle el volumen</strong>, instala la extension companion:</p>
+
+            <!-- Firefox instructions -->
+            <ol class="guide-steps" id="steps-firefox" style="display:none">
+                <li>Abre <code class="dir-path">about:debugging</code> en otra pestana.</li>
+                <li>Haz clic en <strong>"Este Firefox"</strong>.</li>
+                <li>Haz clic en <strong>"Cargar complemento temporal..."</strong></li>
+                <li>Selecciona el archivo: <code class="dir-path">/home/marlon/Sistemas/Reproductor/extension/manifest.json</code></li>
+            </ol>
+
+            <!-- Chrome/Brave instructions -->
+            <ol class="guide-steps" id="steps-chrome" style="display:none">
+                <li>Abre <code class="dir-path">chrome://extensions</code> o <code class="dir-path">brave://extensions</code> en otra pestana.</li>
+                <li>Activa el <strong>"Modo desarrollador"</strong> (arriba a la derecha).</li>
+                <li>Haz clic en <strong>"Cargar descomprimida"</strong> (arriba a la izquierda).</li>
+                <li>Selecciona la carpeta: <code class="dir-path">/home/marlon/Sistemas/Reproductor/extension</code></li>
+            </ol>
+        </div>
+
+        <!-- DUAL WEB BROWSER VIEW (SPLIT SCREEN 50/50) -->
+        <div class="browser-split-container" id="browser-split-view">
+            <!-- LEFT BROWSER PANEL (DECK A) -->
+            <div class="browser-frame-wrapper browser-left">
+                <div class="browser-navbar">
+                    <span class="nav-label text-cyan">NAVEGADOR A</span>
+                    <span class="platform-indicator" data-side="left" title="Plataforma detectada">
+                        <i class="fa-brands fa-youtube"></i>
+                    </span>
+                    <button class="btn btn-nav btn-home-nav" data-side="left" title="Inicio original"><i class="fa-solid fa-house"></i></button>
+                    <div class="address-wrapper">
+                        <input type="text" id="address-left" class="address-bar" list="history-left" value="https://www.youtube.com/" autocomplete="off">
+                        <datalist id="history-left"></datalist>
+                        <button class="btn-favorite" data-side="left" title="Agregar a favoritos">
+                            <i class="fa-regular fa-star"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-nav btn-go-nav btn-cyan" data-side="left" title="Navegar"><i class="fa-solid fa-arrow-right"></i></button>
+                    <button class="btn btn-nav btn-refresh-nav" data-side="left" title="Recargar"><i class="fa-solid fa-rotate-right"></i></button>
+                    <!-- Audio Visualizer -->
+                    <div class="audio-visualizer" data-side="left">
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                    </div>
+                </div>
+                <div class="iframe-container">
+                    <div id="iframe-left" class="yt-player-container"></div>
+                </div>
+            </div>
+
+            <!-- CENTER DJ FX RACK -->
+            <div class="dj-rack" id="dj-rack">
+                <div class="dj-section dj-section-top">
+                    <span class="dj-title text-amber">DJ&nbsp;FX</span>
+                    <button class="dj-btn dj-drop" id="btn-drop" title="Reproducir ambos canales a la vez">
+                        <i class="fa-solid fa-bolt"></i> DROP
+                    </button>
+                </div>
+
+                <div class="dj-section">
+                    <span class="dj-title">TEMPO</span>
+                    <div class="dj-fader-row">
+                        <span class="dj-mini-label text-cyan">A</span>
+                        <input type="range" id="tempo-a" min="50" max="150" value="100" step="1" title="Tempo Canal A">
+                        <span class="dj-lcd" id="val-tempo-a">1.00x</span>
+                    </div>
+                    <div class="dj-fader-row">
+                        <span class="dj-mini-label text-magenta">B</span>
+                        <input type="range" id="tempo-b" min="50" max="150" value="100" step="1" title="Tempo Canal B">
+                        <span class="dj-lcd" id="val-tempo-b">1.00x</span>
+                    </div>
+                    <div class="dj-row">
+                        <button class="dj-btn" id="btn-tempo-match" title="Igualar tempo de B al de A">MATCH</button>
+                        <button class="dj-btn" id="btn-tempo-reset" title="Restablecer tempo a 1.00x">RESET</button>
+                    </div>
+                </div>
+
+                <div class="dj-section">
+                    <span class="dj-title">LOOP <button class="dj-len" id="btn-loop-len" title="Longitud del loop">4s</button></span>
+                    <div class="dj-row">
+                        <button class="dj-btn dj-loop" data-side="left" title="Loop en Canal A">LOOP A</button>
+                        <button class="dj-btn dj-loop" data-side="right" title="Loop en Canal B">LOOP B</button>
+                    </div>
+                </div>
+
+                <div class="dj-section">
+                    <span class="dj-title">DECK FX</span>
+                    <div class="dj-row">
+                        <button class="dj-btn dj-brake" data-side="left" title="Frenado de plato A"><i class="fa-solid fa-record-vinyl"></i></button>
+                        <button class="dj-btn dj-cue" data-side="left" title="Cue / reiniciar A"><i class="fa-solid fa-backward-step"></i></button>
+                        <button class="dj-btn dj-cue" data-side="right" title="Cue / reiniciar B"><i class="fa-solid fa-backward-step"></i></button>
+                        <button class="dj-btn dj-brake" data-side="right" title="Frenado de plato B"><i class="fa-solid fa-record-vinyl"></i></button>
+                    </div>
+                </div>
+
+                <div class="dj-section dj-section-xf">
+                    <span class="dj-title">CUT</span>
+                    <div class="dj-row">
+                        <button class="dj-btn dj-xf" data-xf="-100" title="Corte total a A">&#9664; A</button>
+                        <button class="dj-btn dj-xf" data-xf="0" title="Centrar crossfader">&#9679;</button>
+                        <button class="dj-btn dj-xf" data-xf="100" title="Corte total a B">B &#9654;</button>
+                    </div>
+                </div>
+
+                <div class="dj-section dj-eq">
+                    <div class="eq-head">
+                        <span class="eq-name">EQ</span>
+                        <span class="eq-led" data-side="left" title="EQ activo en Canal A"></span>
+                        <span class="eq-led" data-side="right" title="EQ activo en Canal B"></span>
+                        <button class="eq-power active" id="btn-eq-power" title="Encender / apagar el ecualizador">ON</button>
+                    </div>
+                    <div class="eq-target">
+                        <button class="eq-tgt" data-target="left" title="Ecualizar solo Canal A">A</button>
+                        <button class="eq-tgt active" data-target="both" title="Ecualizar ambos canales">A+B</button>
+                        <button class="eq-tgt" data-target="right" title="Ecualizar solo Canal B">B</button>
+                    </div>
+                    <div class="eq-bands">
+                        <div class="eq-band"><div class="eq-slider-box"><input type="range" id="eq-0" min="-12" max="12" value="0" step="1" title="60 Hz"></div><span class="eq-freq">60</span></div>
+                        <div class="eq-band"><div class="eq-slider-box"><input type="range" id="eq-1" min="-12" max="12" value="0" step="1" title="250 Hz"></div><span class="eq-freq">250</span></div>
+                        <div class="eq-band"><div class="eq-slider-box"><input type="range" id="eq-2" min="-12" max="12" value="0" step="1" title="600 Hz"></div><span class="eq-freq">600</span></div>
+                        <div class="eq-band"><div class="eq-slider-box"><input type="range" id="eq-3" min="-12" max="12" value="0" step="1" title="1.5 kHz"></div><span class="eq-freq">1.5k</span></div>
+                        <div class="eq-band"><div class="eq-slider-box"><input type="range" id="eq-4" min="-12" max="12" value="0" step="1" title="4 kHz"></div><span class="eq-freq">4k</span></div>
+                        <div class="eq-band"><div class="eq-slider-box"><input type="range" id="eq-5" min="-12" max="12" value="0" step="1" title="12 kHz"></div><span class="eq-freq">12k</span></div>
+                    </div>
+                    <button class="dj-btn eq-reset" id="btn-eq-reset" title="Aplanar el ecualizador (0 dB)">FLAT</button>
+                </div>
+            </div>
+
+            <!-- RIGHT BROWSER PANEL (DECK B) -->
+            <div class="browser-frame-wrapper browser-right">
+                <div class="browser-navbar">
+                    <span class="nav-label text-magenta">NAVEGADOR B</span>
+                    <span class="platform-indicator" data-side="right" title="Plataforma detectada">
+                        <i class="fa-brands fa-youtube"></i>
+                    </span>
+                    <button class="btn btn-nav btn-home-nav" data-side="right" title="Inicio original"><i class="fa-solid fa-house"></i></button>
+                    <div class="address-wrapper">
+                        <input type="text" id="address-right" class="address-bar" list="history-right" value="https://www.youtube.com/" autocomplete="off">
+                        <datalist id="history-right"></datalist>
+                        <button class="btn-favorite" data-side="right" title="Agregar a favoritos">
+                            <i class="fa-regular fa-star"></i>
+                        </button>
+                    </div>
+                    <button class="btn btn-nav btn-go-nav btn-magenta" data-side="right" title="Navegar"><i class="fa-solid fa-arrow-right"></i></button>
+                    <button class="btn btn-nav btn-refresh-nav" data-side="right" title="Recargar"><i class="fa-solid fa-rotate-right"></i></button>
+                    <!-- Audio Visualizer -->
+                    <div class="audio-visualizer" data-side="right">
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                        <div class="vu-bar"></div>
+                    </div>
+                </div>
+                <div class="iframe-container">
+                    <div id="iframe-right" class="yt-player-container"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOBILE PANEL TOGGLE -->
+        <div class="mobile-panel-toggle">
+            <button class="btn-panel-toggle active" data-panel="left">
+                <span class="text-cyan">A</span>
+            </button>
+            <button class="btn-panel-toggle" data-panel="right">
+                <span class="text-magenta">B</span>
+            </button>
+        </div>
+
+        <!-- MINIMALIST FOOTER -->
+        <footer class="app-footer-info">
+            <p class="copyright">&copy; 2026 NeonMix - Dos navegadores independientes con control centralizado de volumen y mezcla.</p>
+        </footer>
+    </div>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
